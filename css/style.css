@@ -1,0 +1,663 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+html,
+body {
+  width: 100%;
+  min-height: 100%;
+  font-family: "Noto Serif TC", "Songti TC", "PingFang TC", "Microsoft JhengHei", serif;
+  color: #2f261e;
+  overflow-x: clip;
+  background-color: #f0e5c7;
+}
+
+/* ============================================================
+   首頁 1：全螢幕大稻埕街景與左上角商標
+   ============================================================ */
+.hero-section {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  background-image: url('../images/hero_bg.jpg');
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  overflow: hidden;
+}
+
+/* 主頁 1 底部柔和漸層，自然過渡至主頁 2 */
+.hero-section::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 22vh;
+  background: linear-gradient(
+    to bottom,
+    rgba(240, 229, 199, 0) 0%,
+    rgba(240, 229, 199, 0.32) 45%,
+    rgba(240, 229, 199, 0.78) 80%,
+    #f0e5c7 100%
+  );
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* 左上角商標（依示意圖黃框位置置於左上方天空區域） */
+.brand-logo {
+  position: absolute;
+  top: clamp(16px, 2.8vh, 32px);
+  left: clamp(18px, 3.2vw, 48px);
+  display: inline-block;
+  z-index: 10;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.brand-logo img {
+  display: block;
+  width: clamp(120px, 14.5vw, 240px);
+  height: auto;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.12));
+}
+
+.brand-logo:hover {
+  transform: scale(1.03);
+  opacity: 0.92;
+}
+
+/* ============================================================
+   首頁 2：照片左縮 + 外框浮現 + 0.3秒內文字浮現
+   ============================================================ */
+.story-section {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  background-color: #f0e5c7;
+  overflow: hidden;
+}
+
+/* 右側暖米色內容區（佔據左側留白 + 照片以外的空間） */
+.story-content-area {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 66.3%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 3rem;
+  z-index: 2;
+}
+
+/* 外框與文字疊合容器（與圖片二完全對齊比例 700:262） */
+.story-quote-box {
+  position: relative;
+  width: clamp(320px, 37vw, 680px);
+  aspect-ratio: 700 / 262;
+  transform: translateY(3vh);
+}
+
+.story-frame-img,
+.story-text-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* 外框初始隱藏 */
+.story-frame-img {
+  opacity: 0;
+  transform: scale(0.97);
+  transition: opacity 0.45s ease-out 0s, transform 0.45s ease-out 0s;
+}
+
+/* 文字初始隱藏 */
+.story-text-img {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.3s ease-out 0s, transform 0.3s ease-out 0s;
+}
+
+/* 初始全寬的老店照片（一開始看到第三張照片整體） */
+.story-photo-wrap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  z-index: 5;
+  transition: top 1s cubic-bezier(0.25, 1, 0.35, 1) 0s,
+              left 1s cubic-bezier(0.25, 1, 0.35, 1) 0s,
+              width 1s cubic-bezier(0.25, 1, 0.35, 1) 0s,
+              height 1s cubic-bezier(0.25, 1, 0.35, 1) 0s;
+}
+
+/* 剛滑進主頁 2 全幅時頂部帶微柔漸層銜接主頁 1，收縮為內縮照片時淡出 */
+.story-photo-wrap::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 14vh;
+  background: linear-gradient(to bottom, #f0e5c7 0%, rgba(240, 229, 199, 0) 100%);
+  pointer-events: none;
+  z-index: 2;
+  opacity: 1;
+  transition: opacity 0.6s ease-out 0s;
+}
+
+.story-photo-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% center;
+  transition: object-position 1s cubic-bezier(0.25, 1, 0.35, 1) 0s;
+}
+
+/* 滑動進入首頁 2 觸發後的動畫時序：
+   1. 0.15s 短暫停留看到完整照片 -> 1.0s 往左側內縮成四周留白構圖（結束於 1.15s）
+   2. 1.15s 外框開始浮現，花 0.45s 完成（結束於 1.60s）
+   3. 1.60s 外框浮現後 0.3 秒內文字浮現（1.62s 開始，0.28s 完成，結束於 1.90s）
+*/
+.story-section.is-active .story-photo-wrap {
+  top: 5%;
+  left: 6.5%;
+  width: 27.2%;
+  height: 90%;
+  transition-delay: 0.15s;
+}
+
+.story-section.is-active .story-photo-wrap::before {
+  opacity: 0;
+  transition-delay: 0.25s;
+}
+
+.story-section.is-active .story-photo-img {
+  object-position: 39% center;
+  transition-delay: 0.15s;
+}
+
+.story-section.is-active .story-frame-img {
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1) 1.15s,
+              transform 0.45s cubic-bezier(0.22, 1, 0.36, 1) 1.15s;
+}
+
+.story-section.is-active .story-text-img {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.28s ease-out 1.62s,
+              transform 0.28s ease-out 1.62s;
+}
+
+/* ============================================================
+   右上角三條線按鈕與內收式快速選單
+   ============================================================ */
+.menu-toggle {
+  position: fixed;
+  top: clamp(18px, 3vh, 36px);
+  right: clamp(20px, 3vw, 40px);
+  width: 48px;
+  height: 48px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px;
+  z-index: 50;
+  transition: transform 0.2s ease;
+}
+
+.menu-toggle:hover {
+  transform: scale(1.06);
+}
+
+.menu-bar {
+  display: block;
+  width: 30px;
+  height: 3px;
+  background-color: #ffffff;
+  border-radius: 2px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.2s ease,
+              background-color 0.25s ease,
+              box-shadow 0.25s ease;
+}
+
+/* 滑動至淺色米白背景（首頁 2）時自動轉為深棕色，維持清楚辨識度 */
+.menu-toggle.on-light:not(.is-open) .menu-bar {
+  background-color: #4a3b2c;
+  box-shadow: none;
+}
+
+/* 選單展開時三條線轉為白色關閉符號 */
+.menu-toggle.is-open .menu-bar {
+  background-color: #ffffff;
+}
+
+.menu-toggle.is-open .menu-bar:nth-child(1) {
+  transform: translateY(10px) rotate(45deg);
+}
+
+.menu-toggle.is-open .menu-bar:nth-child(2) {
+  opacity: 0;
+  transform: scaleX(0);
+}
+
+.menu-toggle.is-open .menu-bar:nth-child(3) {
+  transform: translateY(-10px) rotate(-45deg);
+}
+
+/* 遮罩層 */
+.menu-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(15, 12, 10, 0.45);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 35;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.menu-backdrop.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* 右側內收式快速選單 */
+.quick-menu {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: min(320px, 82vw);
+  height: 100vh;
+  background: rgba(34, 24, 20, 0.9);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: -12px 0 36px rgba(0, 0, 0, 0.35);
+  padding: 6.5rem 2.25rem 2.5rem;
+  display: flex;
+  flex-direction: column;
+  z-index: 40;
+  transform: translateX(100%);
+  visibility: hidden;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+              visibility 0.38s ease;
+}
+
+.quick-menu.is-open {
+  transform: translateX(0);
+  visibility: visible;
+}
+
+.quick-menu-header {
+  padding-bottom: 1.5rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.quick-menu-brand {
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.quick-menu-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.quick-menu-link {
+  display: block;
+  padding: 1rem 0.5rem;
+  color: #f8fafc;
+  text-decoration: none;
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  transition: color 0.2s ease, padding-left 0.25s ease, border-color 0.2s ease;
+}
+
+.quick-menu-link:hover,
+.quick-menu-link:focus-visible {
+  color: #f5d0a9;
+  padding-left: 1rem;
+  border-bottom-color: rgba(245, 208, 169, 0.45);
+  outline: none;
+}
+
+/* 手機與窄螢幕微調 */
+@media (max-width: 768px) {
+  .hero-section {
+    background-position: 38% center;
+  }
+
+  .brand-logo {
+    top: max(16px, env(safe-area-inset-top));
+    left: 16px;
+  }
+
+  .brand-logo img {
+    width: clamp(110px, 30vw, 155px);
+  }
+
+  .menu-toggle {
+    top: max(16px, env(safe-area-inset-top));
+    right: 14px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* 手機直立版首頁 2：照片收縮至上半部留白區，下方完整呈現回紋外框與文字 */
+  .story-content-area {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: 52%;
+    padding: 1rem 1.5rem 2rem;
+  }
+
+  .story-quote-box {
+    width: min(88vw, 380px);
+    transform: none;
+  }
+
+  .story-section.is-active .story-photo-wrap {
+    top: 4%;
+    left: 6%;
+    width: 88%;
+    height: 44%;
+  }
+
+  .story-section.is-active .story-photo-img {
+    object-position: 38% 35%;
+  }
+}
+
+/* ============================================================
+   香調介紹：捲動驅動三隻烏龜弧線輪流登場（左側介紹、右側烏龜）
+   ============================================================ */
+.scent-section {
+  position: relative;
+  width: 100%;
+  height: 320vh;
+  height: 320dvh;
+  background-color: #f0e5c7;
+}
+
+.scent-sticky {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* 左上角區塊標題「香調介紹」 */
+.scent-section-heading {
+  position: absolute;
+  top: clamp(24px, 4.5vh, 48px);
+  left: clamp(28px, 5vw, 72px);
+  font-size: clamp(1.35rem, 2vw, 1.85rem);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: #3d3328;
+  z-index: 10;
+}
+
+.scent-stage {
+  width: 100%;
+  max-width: 1280px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 4rem clamp(2rem, 6vw, 5.5rem);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+/* 左側香調介紹區 */
+.scent-info-col {
+  position: relative;
+  flex: 1 1 50%;
+  min-height: 360px;
+  display: flex;
+  align-items: center;
+}
+
+.scent-text-panel {
+  position: absolute;
+  left: 0;
+  width: min(100%, 580px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.scent-text-panel.is-next {
+  opacity: 0;
+  transform: translateY(34px);
+}
+
+.scent-text-panel.is-prev {
+  opacity: 0;
+  transform: translateY(-34px);
+}
+
+.scent-text-panel.is-active {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.scent-text-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* 右側烏龜舞台：依示意圖紅箭頭（左下弧線上來）→ 停駐右側 → 黃箭頭（右下弧線離場） */
+.scent-visual-col {
+  position: relative;
+  flex: 1 1 52%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.scent-turtle-item {
+  position: absolute;
+  width: clamp(260px, 34vw, 470px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.65s ease;
+}
+
+/* 尚未登場：藏於下方偏左弧線起點（順著紅箭頭往上浮入右側） */
+.scent-turtle-item.is-next {
+  opacity: 0;
+  transform: translate(-18vw, 48vh) scale(0.68) rotate(-18deg);
+}
+
+/* 當前登場：居中停駐於右側主視覺位置 */
+.scent-turtle-item.is-active {
+  opacity: 1;
+  transform: translate(0, 2vh) scale(1) rotate(0deg);
+}
+
+/* 已經輪替離開：順著黃箭頭往右下方弧線滑出畫面 */
+.scent-turtle-item.is-prev {
+  opacity: 0;
+  transform: translate(22vw, 42vh) scale(0.76) rotate(22deg);
+}
+
+.scent-turtle-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 14px 24px rgba(85, 65, 40, 0.14));
+  user-select: none;
+  pointer-events: none;
+}
+
+.scent-turtle-item.is-active .scent-turtle-img {
+  animation: turtleFloat 4.2s ease-in-out infinite;
+}
+
+@keyframes turtleFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+/* 底部香調切換點 */
+.scent-nav {
+  position: absolute;
+  bottom: clamp(20px, 4vh, 38px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  z-index: 12;
+}
+
+.scent-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0.35rem 0.6rem;
+  color: rgba(74, 59, 44, 0.5);
+  font-family: "Noto Serif TC", serif;
+  font-size: 0.9rem;
+  letter-spacing: 0.14em;
+  transition: color 0.25s ease, transform 0.25s ease;
+}
+
+.scent-dot::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background-color: rgba(74, 59, 44, 0.3);
+  transition: width 0.3s ease, background-color 0.25s ease;
+}
+
+.scent-dot:hover {
+  color: #3b3228;
+}
+
+.scent-dot.is-active {
+  color: #3b3228;
+  font-weight: 600;
+}
+
+.scent-dot.is-active::before {
+  width: 24px;
+  background-color: #7c6950;
+}
+
+/* 香調介紹：手機與窄螢幕適配 */
+@media (max-width: 900px) {
+  .scent-section {
+    height: 280dvh;
+  }
+
+  .scent-section-heading {
+    top: max(20px, env(safe-area-inset-top));
+    left: 20px;
+    font-size: 1.25rem;
+  }
+
+  .scent-stage {
+    flex-direction: column-reverse;
+    justify-content: center;
+    padding: 4.5rem 1.25rem 4.25rem;
+    gap: 0.75rem;
+  }
+
+  .scent-visual-col {
+    flex: 0 0 40%;
+    width: 100%;
+  }
+
+  .scent-turtle-item {
+    width: clamp(185px, 56vw, 290px);
+  }
+
+  .scent-info-col {
+    flex: 0 0 44%;
+    width: 100%;
+    min-height: 210px;
+    justify-content: center;
+  }
+
+  .scent-text-panel {
+    right: 0;
+    margin: 0 auto;
+    width: min(92vw, 420px);
+  }
+
+  .scent-nav {
+    gap: 0.75rem;
+    bottom: max(18px, env(safe-area-inset-bottom));
+  }
+
+  .scent-dot {
+    font-size: 0.85rem;
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
